@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>TRAIN12 – Piano Allenamento</title>
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+:root {
+  --red: #C8102E; --blue: #1255A0; --amber: #C47F00; --purple: #5C1590; --green: #1E6B2E;
+  --d1: #0C0C0C; --d2: #161616; --d3: #1E1E1E; --d4: #282828; --d5: #333;
+  --g1: #999; --g2: #BBB; --white: #F5F3EE;
+  --radius: 12px; --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+html { background: var(--d1); -webkit-text-size-adjust: 100%; }
+body { background: var(--d1); color: var(--white); font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', sans-serif; min-height: 100vh; max-width: 680px; margin: 0 auto; padding-bottom: calc(60px + var(--safe-bottom)); }
+
+/* ── HEADER ── */
+.hdr { padding: 16px 16px 12px; background: var(--d2); border-bottom: 1px solid var(--d4); display: flex; align-items: center; gap: 10px; }
+.hdr-logo { font-size: 22px; font-weight: 800; letter-spacing: -1px; color: var(--red); }
+.hdr-logo b { color: var(--white); }
+.hdr-meta { flex: 1; }
+.hdr-meta p { font-size: 11px; color: var(--g1); line-height: 1.4; }
+.hdr-badge { background: var(--red); color: var(--white); font-size: 10px; font-weight: 700; letter-spacing: 1px; padding: 3px 10px; border-radius: 20px; white-space: nowrap; }
+
+/* ── BOTTOM NAV ── */
+.nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 680px; background: var(--d2); border-top: 1px solid var(--d4); display: flex; padding-bottom: var(--safe-bottom); z-index: 200; }
+.nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 8px 2px 6px; cursor: pointer; border: none; background: none; color: var(--g1); font-size: 9px; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; gap: 3px; -webkit-user-select: none; user-select: none; transition: color 0.15s; }
+.nav-item .nav-icon { font-size: 18px; line-height: 1; }
+.nav-item.on { color: var(--ac, var(--red)); }
+.nav-item:active { opacity: 0.6; }
+
+/* ── PANELS ── */
+.panel { display: none; padding: 16px; }
+.panel.on { display: block; }
+
+/* ── DAY BANNER ── */
+.banner { padding: 16px; border-radius: var(--radius); margin-bottom: 20px; position: relative; overflow: hidden; }
+.banner::after { content: ''; position: absolute; right: -24px; top: -24px; width: 100px; height: 100px; border-radius: 50%; background: rgba(255,255,255,0.06); }
+.banner h2 { font-size: 28px; font-weight: 800; letter-spacing: -1px; line-height: 1; }
+.banner p { font-size: 12px; color: rgba(255,255,255,0.75); margin-top: 4px; font-weight: 400; }
+.banner-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
+.btag { font-size: 10px; font-weight: 700; letter-spacing: 0.5px; padding: 3px 9px; border-radius: 20px; background: rgba(255,255,255,0.16); text-transform: uppercase; }
+
+/* ── SECTION LABEL ── */
+.sec { font-size: 10px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--g1); margin: 20px 0 10px; display: flex; align-items: center; gap: 8px; }
+.sec::after { content: ''; flex: 1; height: 1px; background: var(--d4); }
+
+/* ── EXERCISE CARD ── */
+.ex-wrap { margin-bottom: 8px; border-radius: var(--radius); overflow: hidden; background: var(--d3); border: 1px solid var(--d4); }
+.ex-row { display: flex; align-items: center; cursor: pointer; -webkit-user-select: none; user-select: none; min-height: 80px; }
+.ex-row:active { opacity: 0.75; }
+.ex-img-box { width: 80px; height: 80px; flex-shrink: 0; overflow: hidden; background: var(--d4); display: flex; align-items: center; justify-content: center; position: relative; }
+.ex-img { width: 80px; height: 80px; object-fit: cover; display: block; }
+.ex-svg-fallback { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; background: var(--d4); }
+.ex-img.hidden + .ex-svg-fallback { display: flex; }
+.ex-body { flex: 1; padding: 10px 8px 10px 12px; }
+.ex-name { font-size: 14px; font-weight: 700; line-height: 1.2; color: var(--white); }
+.ex-pills { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.pill { font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 20px; }
+.pill-rep { background: rgba(200,16,46,0.18); color: #FF8096; border: 1px solid rgba(200,16,46,0.35); }
+.pill-tag { background: rgba(255,255,255,0.07); color: var(--g1); border: 1px solid var(--d5); }
+.ex-arrow { padding: 0 14px; color: var(--g1); font-size: 18px; transition: transform 0.2s; flex-shrink: 0; }
+.ex-wrap.open .ex-arrow { transform: rotate(90deg); }
+
+/* ── EXERCISE DETAIL ── */
+.ex-detail { display: none; border-top: 1px solid var(--d4); }
+.ex-wrap.open .ex-detail { display: block; }
+.ex-detail-img { width: 100%; height: 200px; object-fit: cover; display: block; background: var(--d4); }
+.ex-detail-img-wrap { position: relative; height: 200px; overflow: hidden; background: var(--d4); }
+.ex-detail-svg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+.ex-content { padding: 14px; }
+.ex-section-lbl { font-size: 9px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--ac, var(--red)); margin-bottom: 6px; margin-top: 12px; }
+.ex-section-lbl:first-child { margin-top: 0; }
+.ex-desc { font-size: 13px; color: var(--g2); line-height: 1.65; }
+.ex-tips { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+.ex-tip { background: var(--d4); border-radius: 8px; padding: 8px 10px; }
+.ex-tip strong { display: block; font-size: 10px; font-weight: 700; color: var(--white); margin-bottom: 2px; }
+.ex-tip span { font-size: 11px; color: var(--g1); line-height: 1.4; }
+
+/* ── NOTE BOX ── */
+.note { background: var(--d3); border-left: 3px solid var(--ac, var(--red)); border-radius: 0 8px 8px 0; padding: 10px 12px; font-size: 12px; color: var(--g2); line-height: 1.6; margin: 12px 0; }
+.note strong { color: var(--white); }
+
+/* ── REST DAY ── */
+.rest { text-align: center; padding: 48px 16px; }
+.rest-icon { font-size: 52px; margin-bottom: 12px; }
+.rest h3 { font-size: 22px; font-weight: 800; margin-bottom: 8px; }
+.rest p { font-size: 13px; color: var(--g1); line-height: 1.7; max-width: 320px; margin: 0 auto; }
+.rest-card { margin-top: 20px; background: var(--d3); border: 1px solid var(--d4); border-radius: var(--radius); padding: 14px 16px; font-size: 12px; color: var(--g2); line-height: 1.65; display: inline-block; max-width: 360px; text-align: left; }
+
+/* ── DIET ── */
+.macro-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
+.macro-card { background: var(--d3); border: 1px solid var(--d4); border-radius: 10px; padding: 12px 8px; text-align: center; }
+.macro-val { font-size: 18px; font-weight: 800; line-height: 1; }
+.macro-lbl { font-size: 9px; text-transform: uppercase; letter-spacing: 1px; color: var(--g1); margin-top: 4px; }
+.macro-desc { font-size: 9px; color: var(--g1); margin-top: 3px; font-style: italic; }
+
+.meal-card { background: var(--d3); border: 1px solid var(--d4); border-radius: var(--radius); margin-bottom: 8px; overflow: hidden; }
+.meal-head { padding: 10px 14px; background: var(--d4); font-size: 13px; font-weight: 700; }
+.meal-list { list-style: none; padding: 6px 14px 10px; }
+.meal-list li { font-size: 12px; color: var(--g2); padding: 4px 0; border-bottom: 1px solid rgba(255,255,255,0.05); line-height: 1.5; }
+.meal-list li:last-child { border: none; }
+.meal-list li::before { content: '→ '; color: var(--red); font-weight: 700; }
+.meal-list li.no { color: #FF8096; }
+.meal-list li.no::before { content: '✗ '; color: #FF5566; }
+
+.strat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
+.strat-card { background: var(--d3); border: 1px solid var(--d4); border-radius: 10px; padding: 12px; }
+.strat-card h4 { font-size: 11px; font-weight: 700; color: var(--white); margin-bottom: 5px; }
+.strat-card p { font-size: 11px; color: var(--g1); line-height: 1.5; }
+
+.prog-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.prog-card { background: var(--d3); border: 1px solid var(--d4); border-top: 2px solid var(--red); border-radius: 10px; padding: 12px; }
+.prog-weeks { font-size: 16px; font-weight: 800; color: var(--red); }
+.prog-desc { font-size: 11px; color: var(--g1); margin-top: 4px; line-height: 1.5; }
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-logo">TRAIN<b>12</b></div>
+  <div class="hdr-meta">
+    <p>193 cm · 90 kg → target 84 kg</p>
+    <p>Spalle · Petto · Addominali · V-Cut</p>
+  </div>
+  <div class="hdr-badge">12 SETT.</div>
+</div>
+
+<!-- ════════════════════════════════════════
+     LUNEDÌ
+════════════════════════════════════════ -->
+<div class="panel on" id="p-lun" style="--ac:var(--red)">
+  <div class="banner" style="background:linear-gradient(135deg,#6B0018 0%,#C8102E 100%)">
+    <h2>LUNEDÌ</h2>
+    <p>PETTO FORZA + CORE · Solo manubri · Sera</p>
+    <div class="banner-tags"><span class="btag">Petto</span><span class="btag">Tricipiti</span><span class="btag">V-Cut Core</span></div>
+  </div>
+
+  <div class="sec">FORZA — recupero 60s</div>
+
+  <!-- Floor Press -->
+  <div class="ex-wrap" onclick="toggle(this)">
+    <div class="ex-row">
+      <div class="ex-img-box">
+        <img class="ex-img" src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/59/Floor_press_with_dumbbell.jpg/320px-Floor_press_with_dumbbell.jpg" alt="Floor press" crossorigin="anonymous" onerror="this.classList.add('hidden')">
+        <div class="ex-svg-fallback"><svg viewBox="0 0 80 80" width="60"><rect x="5" y="52" width="70" height="4" rx="2" fill="#333"/><ellipse cx="22" cy="46" rx="9" ry="9" fill="#b8956a"/><rect x="28" y="42" width="32" height="14" rx="6" fill="#a07848"/><line x1="30" y1="36" x2="22" y2="22" stroke="#b8956a" stroke-width="5" stroke-linecap="round"/><line x1="50" y1="36" x2="58" y2="22" stroke="#b8956a" stroke-width="5" stroke-linecap="round"/><rect x="13" y="17" width="18" height="7" rx="3" fill="#555"/><rect x="49" y="17" width="18" height="7" rx="3" fill="#555"/></svg></div>
+      </div>
+      <div class="ex-body">
+        <div class="ex-name">Floor Press Manubri</div>
+        <div class="ex-pills"><span class="pill pill-rep">5 × 6 rep</span><span class="pill pill-tag">Carico max</span><span class="pill pill-tag">Petto</span></div>
+      </div>
+      <div class="ex-arrow">›</div>
+    </div>
+    <div class="ex-detail">
+      <div class="ex-detail-img-wrap">
+        <img class="ex-detail-img" src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/59/Floor_press_with_dumbbell.jpg/640px-Floor_press_with_dumbbell.jpg" alt="Floor press" crossorigin="anonymous" onerror="this.style.display='none'">
+      </div>
+      <div class="ex-content">
+        <div class="ex-section-lbl">Come eseguire</div>
+        <div class="ex-desc">Sdraiato a terra con i manubri all'altezza del petto. Spingi verticalmente fino a quasi estensione completa. Il tocco a terra ad ogni rep ti obbliga a ripartire da fermo — maggior reclutamento muscolare rispetto alla panca tradizionale.</div>
+        <div class="ex-section-lbl">Tecnica</div>
+        <div class="ex-tips">
+          <div class="ex-tip"><strong>Schiena</strong><span>Piatta a terra — lombare incollata</span></div>
+          <div class="ex-tip"><strong>Gomiti</strong><span>45° rispetto al corpo, non a 90°</span></div>
+          <div class="ex-tip"><strong>Respiro</strong><span>Inspira giù, espira spingendo</span></div>
+          <div class="ex-tip"><strong>Progresso</strong><span>+0.5 kg ogni 2 settimane</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Push-up piedi rialzati -->
+  <div class="ex-wrap" onclick="toggle(this)">
+    <div class="ex-row">
+      <div class="ex-img-box">
+        <img class="ex-img" src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/ee/Pushup_example.gif/320px-Pushup_example.gif" alt="Push-up" crossorigin="anonymous" onerror="this.classList.add('hidden')">
+        <div class="ex-svg-fallback"><svg viewBox="0 0 80 80" width="60"><rect x="5" y="55" width="70" height="4" rx="2" fill="#333"/><ellipse cx="18" cy="47" rx="8" ry="8" fill="#b8956a"/><rect x="24" y="43" width="40" height="14" rx="6" fill="#a07848"/><line x1="27" y1="52" x2="14" y2="57" stroke="#b8956a" stroke-width="5" stroke-linecap="round"/><line x1="60" y1="52" x2="67" y2="57" stroke="#b8956a" stroke-width="5" stroke-linecap="round"/><rect x="58" y="48" width="16" height="10" rx="5" fill="#a07848"/></svg></div>
+      </div>
+      <div class="ex-body">
+        <div class="ex-name">Push-up Piedi Rialzati</div>
+        <div class="ex-pills"><span class="pill pill-rep">4 × max rep</span><span class="pill pill-tag">Cedimento</span><span class="pill pill-tag">Petto alto</span></div>
+      </div>
+      <div class="ex-arrow">›</div>
+    </div>
+    <div class="ex-detail">
+      <div class="ex-detail-img-wrap">
+        <img class="ex-detail-img" src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/ee/Pushup_example.gif/640px-Pushup_example.gif" alt="Push-up" crossorigin="anonymous" onerror="this.style.display='none'">
+      </div>
+      <div class="ex-content">
+        <div class="ex-section-lbl">Come eseguire</div>
+        <div class="ex-desc">Piedi su sedia o bordo del letto. L'inclinazione sposta il carico verso il petto superiore e i deltoidi anteriori. Vai fino al cedimento muscolare ad ogni serie.</div>
+        <div class="ex-section-lbl">Tecnica</div>
+        <div class="ex-tips">
+          <div class="ex-tip"><strong>Corpo</strong><span>Dritto come un asse sempre</span></div>
+          <div class="ex-tip"><strong>Mani</strong><span>Larghezza spalle o poco più</span></div>
+          <div class="ex-tip"><strong>Discesa</strong><span>Fino a 2 cm dal suolo</span></div>
+          <div class="ex-tip"><strong>Obiettivo</strong><span>Vai fino all'ultima rep possibile</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">PUMP — superset ×4, recupero 45s</div>
+
+  <!-- Croci -->
+  <div class="ex-wrap" onclick="toggle(this)">
+    <div class="ex-row">
+      <div class="ex-img-box">
+        <img class="ex-img" src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b6/Dumbbell_Flyes.jpg/320px-Dumbbell_Flyes.jpg" alt="Croci" crossorigin="anonymous" onerror="this.classList.add('hidden')">
+        <div class="ex-svg-fallback"><svg viewBox="0 0 80 80" width="60"><rect x="5" y="55" width="70" height="4" rx="2" fill="#333"/><ellipse cx="22" cy="47" rx="9" ry="9" fill="#b8956a"/><rect x="28" y="43" width="32" height="14" rx="6" fill="#a07848"/><line x1="30" y1="48" x2="8" y2="54" stroke="#b8956a" stroke-width="5" stroke-linecap="round"/><line x1="52" y1="48" x2="72" y2="54" stroke="#b8956a" stroke-width="5" stroke-linecap="round"/><rect x="1" y="51" width="10" height="6" rx="3" fill="#555"/><rect x="69" y="51" width="10" height="6" rx="3" fill="#555"/></svg></div>
+      </div>
+      <div class="ex-body">
+        <div class="ex-name">Croci Manubri a Terra</div>
+        <div class="ex-pills"><span class="pill pill-rep">4 × 15 rep</span><span class="pill pill-tag">Petto interno</span></div>
+      </div>
+      <div class="ex-arrow">›</div>
+    </div>
+    <div class="ex-detail">
+      <div class="ex-detail-img-wrap">
+        <img class="ex-detail-img" src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b6/Dumbbell_Flyes.jpg/640px-Dumbbell_Flyes.jpg" alt="Croci" crossorigin="anonymous" onerror="this.style.display='none'">
+      </div>
+      <div class="ex-content">
+        <div class="ex-section-lbl">Come eseguire</div>
+        <div class="ex-desc">Sdraiato, braccia aperte lateralmente con gomiti morbidi. Porta i manubri verso il centro "abbracciando un albero". Il suolo limita l'apertura, proteggendo naturalmente le spalle.</div>
+        <div class="ex-section-lbl">Tecnica</div>
+        <div class="ex-tips">
+          <div class="ex-tip"><strong>Gomiti</strong><span>Sempre morbidi (mai dritti)</span></div>
+          <div class="ex-tip"><strong>Apertura</strong><span>Fino al suolo, poi chiudi</span></div>
+          <div class="ex-tip"><strong>Fase lenta</strong><span>3 secondi in discesa</span></div>
+          <div class="ex-tip"><strong>Focus</strong><span>Senti la contrazione al centro</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Push-up stretti -->
+  <div class="ex-wrap" onclick="toggle(this)">
+    <div class="ex-row">
+      <div class="ex-img-box">
+        <img class="ex-img" src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/58/Close_grip_push_up.jpg/320px-Close_grip_push_up.jpg" alt="Push-up stretti" crossorigin="anonymous" onerror="this.classList.add('hidden')">
+        <div class="ex-svg-fallback"><svg viewBox="0 0 80 80" width="60"><rect x="5" y="55" width="70" height="4" rx="2" fill="#333"/><ellipse cx="18" cy="47" rx="8" ry="8" fill="#b8956a"/><rect x="24" y="43" width="40" height="14" rx="6" fill="#a07848"/><line x1="27" y1="52" x2="14" y2="57" stroke="#b8956a" stroke-width="5" stroke-linecap="round"/><line x1="56" y1="52" x2="63" y2="57" stroke="#b8956a" stroke-width="5" stroke-linecap="round"/></svg></div>
+      </div>
+      <div class="ex-body">
+        <div class="ex-name">Push-up Stretti (Tricipiti)</div>
+        <div class="ex-pills"><span class="pill pill-rep">4 × 12 rep</span><span class="pill pill-tag">Tricipiti</span><span class="pill pill-tag">Petto int.</span></div>
+      </div>
+      <div class="ex-arrow">›</div>
+    </div>
+    <div class="ex-detail">
+      <div class="ex-detail-img-wrap">
+        <img class="ex-detail-img" src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/58/Close_grip_push_up.jpg/640px-Close_grip_push_up.jpg" alt="Push-up stretti" crossorigin="anonymous" onerror="this.style.display='none'">
+      </div>
+      <div class="ex-content">
+        <div class="ex-section-lbl">Come eseguire</div>
+        <div class="ex-desc">Mani più vicine del normale, direttamente sotto il petto. I gomiti rimangono incollati al corpo durante tutto il movimento — questo è ciò che isola i tricipiti invece del petto.</div>
+        <div class="ex-section-lbl">Tecnica</div>
+        <div class="ex-tips">
+          <div class="ex-tip"><strong>Mani</strong><span>Sotto il petto, vicine</span></div>
+          <div class="ex-tip"><strong>Gomiti</strong><span>Sfiorano il busto sempre</span></div>
+          <div class="ex-tip"><strong>Core</strong><span>Contratto, corpo dritto</span></div>
+          <div class="ex-tip"><strong>Diamante</strong><span>Variante: mani a triangolo</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">CORE V-CUT — circuito ×4, recupero 0s tra esercizi · 60s tra giri</div>
+
+  <!-- Leg Raises -->
+  <div class="ex-wrap" onclick="toggle(this)">
+    <div class="ex-row">
+      <div class="ex-img-box">
+        <img class="ex-img" src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/bc/Lying_Leg_Raise.gif/320px-Lying_Leg_Raise.gif" alt="Leg raises" crossorigin="anonymous" onerror="this.classList.add('hidden')">
+        <div class="ex-svg-fallback"><svg viewBox="0 0 80 80" width="60"><rect x="5" y="56" width="70" height="4" rx="2" fill="#333"/><ellipse cx="15" cy="49" rx="8" ry="8" fill="#b8956a"/><rect x="20" y="45" width="30" height="14" rx="6" fill="#a07848"/><line x1="52" y1="52" x2="68" y2="34" stroke="#a07848" stroke-width="7" stroke-linecap="round"/><path d="M62 28 L68 34 L62 36" stroke="#C8102E" stroke-width="2" fill="none" stroke-linecap="round"/></svg></div>
+      </div>
+      <div class="ex-body">
+        <div class="ex-name">Leg Raises Lenti</div>
+        <div class="ex-pills"><span class="pill pill-rep">4 × 15 rep</span><span class="pill pill-tag">Basso addome</span><span class="pill pill-tag">V-Cut</span></div>
+      </div>
+      <div class="ex-arrow">›</div>
+    </div>
+    <div class="ex-detail">
+      <div class="ex-detail-img-wrap">
+        <img class="ex-detail-img" src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/bc/Lying_Leg_Raise.gif/640px-Lying_Leg_Raise.gif" alt="Leg raises" crossorigin="anonymous" onerror="this.style.display='none'">
+      </div>
+      <div class="ex-content">
+        <div class="ex-section-lbl">Come eseguire</div>
+        <div class="ex-desc">Sdraiato, gambe dritte. Alzale fino a 90° poi abbassale lentamente senza toccare terra. La discesa lenta (3-4 secondi) è dove avviene il vero lavoro. Questo esercizio, fatto costantemente, costruisce il basso addome del V-Cut.</div>
+        <div class="ex-section-lbl">Tecnica</div>
+        <div class="ex-tips">
+          <div class="ex-tip"><strong>⚠️ CRITICO</strong><span>Lombare SEMPRE a terra</span></div>
+          <div class="ex-tip"><strong>Discesa</strong><span>3-4 secondi, controllata</span></div>
+          <div class="ex-tip"><strong>Altezza</strong><span>Non toccare terra tra le rep</span></div>
+          <div class="ex-tip"><strong>No rimbalzo</strong><span>Ogni rep parte da zero</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Flutter Kicks -->
+  <div class="ex-wrap" onclick="toggle(this)">
+    <div class="ex-row">
+      <div class="ex-img-box">
+        <img class="ex-img" src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/f5/Flutter_kick.gif/320px-Flutter_kick.gif" alt="Flutter kicks" crossorigin="anonymous" onerror="this.classList.add('hidden')">
+        <div class="ex-svg-fallback"><svg viewBox="0 0 80 80" width="60"><rect x="5" y="56" width="70" height="4" rx="2" fill="#333"/><ellipse cx="14" cy="48" rx="8" ry="8" fill="#b8956a"/><rect x="20" y="44" width="30" height="14" rx="6" fill="#a07848"/><line x1="52" y1="50" x2="70" y2="38" stroke="#a07848" stroke-width="7" stroke-linecap="round"/><line x1="52" y1="54" x2="70" y2="58" stroke="#a07848" stroke-width="6" stroke-linecap="round" opacity="0.5"/></svg></div>
+      </div>
+      <div class="ex-body">
+        <div class="ex-name">Flutter Kicks</div>
+        <div class="ex-pills"><span class="pill pill-rep">4 × 30s</span><span class="pill pill-tag">Basso addome</span></div>
+      </div>
+      <div class="ex-arrow">›</div>
+    </div>
+    <div class="ex-detail">
+      <div class="ex-detail-img-wrap">
+        <img class="ex-detail-img" src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/f5/Flutter_kick.gif/640px-Flutter_kick.gif" alt="Flutter kicks" crossorigin="anonymous" onerror="this.style.display='none'">
+      </div>
+      <div class="ex-content">
+        <div class="ex-section-lbl">Come eseguire</div>
+        <div class="ex-desc">Sdraiato, gambe a 15 cm da terra. Alterna su e giù velocemente con le gambe dritte. Brucia il basso addome e costruisce resistenza muscolare. Mantieni la lombare incollata al suolo per tutto il tempo.</div>
+        <div class="ex-section-lbl">Tecnica</div>
+        <div class="ex-tips">
+          <div class="ex-tip"><strong>Altezza</strong><span>15 cm da terra sempre</span></div>
+          <div class="ex-tip"><strong>Gambe</strong><span>Dritte, non piegate</span></div>
+          <div class="ex-tip"><strong>Mani</strong><span>Sotto il sedere per supporto</span></div>
+          <div class="ex-tip"><strong>Respiro</strong><span>Regolare, non trattenere</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hollow Body -->
+  <div class="ex-wrap" onclick="toggle(this)">
+    <div class="ex-row">
+      <div class="ex-img-box">
+        <img class="ex-img" src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/0d/Hollow_body_hold.gif/320px-Hollow_body_hold.gif" alt="Hollow body" crossorigin="anonymous" onerror="this.classList.add('hidden')">
+        <div class="ex-svg-fallback"><svg viewBox="0 0 80 80" width="60"><rect x="5" y="56" width="70" height="4" rx="2" fill="#333"/><ellipse cx="14" cy="46" rx="8" ry="8" fill="#b8956a"/><rect x="20" y="42" width="38" height="14" rx="6" fill="#a07848"/><line x1="20" y1="45" x2="4" y2="38" stroke="#b8956a" stroke-width="5" stroke-linecap="round"/><line x1="20" y1="47" x2="4" y2="42" stroke="#b8956a" stroke-width="5" stroke-linecap="round"/><line x1="58" y1="50" x2="75" y2="44" stroke="#a07848" stroke-width="6" stroke-linecap="round"/></svg></div>
+      </div>
+      <div class="ex-body">
+        <div class="ex-name">Hollow Body Hold</div>
+        <div class="ex-pills"><span class="pill pill-rep">4 × 30s</span><span class="pill pill-tag">Core profondo</span></div>
+      </div>
+      <div class="ex-arrow">›</div>
+    </div>
+    <div class="ex-detail">
+      <div class="ex-detail-img-wrap">
+        <img class="ex-detail-img" src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/0d/Hollow_body_hold.gif/640px-Hollow_body_hold.gif" alt="Hollow body" crossorigin="anonymous" onerror="this.style.display='none'">
+      </div>
+      <div class="ex-content">
+        <div class="ex-section-lbl">Come eseguire</div>
+        <div class="ex-desc">Sdraiato, solleva braccia e gambe leggermente da terra. Il corpo forma una leggera "C". Deriva dalla ginnastica artistica — attiva il trasverso dell'addome molto più efficacemente del plank tradizionale.</div>
+        <div class="ex-section-lbl">Tecnica</div>
+        <div class="ex-tips">
+          <div class="ex-tip"><strong>⚠️ CRITICO</strong><span>Lombare incollata al suolo</span></div>
+          <div class="ex-tip"><strong>Braccia</strong><span>Estese vicino alle orecchie</span></div>
+          <div class="ex-tip"><strong>Progressione</strong><span>Inizia con le ginocchia piegate</span></div>
+          <div class="ex-tip"><strong>Respiro</strong><span>Non trattenere il fiato</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Oblique Crunch -->
+  <div class="ex-wrap" onclick="toggle(this)">
+    <div class="ex-row">
+      <div class="ex-img-box">
+        <img class="ex-img" src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/07/Oblique_Crunch.gif/320px-Oblique_Crunch.gif" alt="Oblique crunch" crossorigin="anonymous" onerror="this.classList.add('hidden')">
+        <div class="ex-svg-fallback"><svg viewBox="0 0 80 80" width="60"><rect x="5" y="56" width="70" height="4" rx="2" fill="#333"/><ellipse cx="18" cy="42" rx="9" ry="9" fill="#b8956a"/><rect x="22" y="46" width="35" height="14" rx="6" fill="#a07848" transform="rotate(-15,39,53)"/><path d="M50 45 Q60 38 68 48" stroke="#a07848" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M25 42 L20 34" stroke="#b8956a" stroke-width="5" stroke-linecap="round"/></svg></div>
+      </div>
+      <div class="ex-body">
+        <div class="ex-name">Oblique Crunch dx + sx</div>
+        <div class="ex-pills"><span class="pill pill-rep">4 × 15 p/lato</span><span class="pill pill-tag">V-Cut obliqui</span></div>
+      </div>
+      <div class="ex-arrow">›</div>
+    </div>
+    <div class="ex-detail">
+      <div class="ex-detail-img-wrap">
+        <img class="ex-detail-img" src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/07/Oblique_Crunch.gif/640px-Oblique_Crunch.gif" alt="Oblique crunch" crossorigin="anonymous" onerror="this.style.display='none'">
+      </div>
+      <div class="ex-content">
+        <div class="ex-section-lbl">Come eseguire</div>
+        <div class="ex-desc">Sdraiato con ginocchia piegate, ruota il busto portando un gomito verso il ginocchio opposto. È un movimento di ROTAZIONE, non di flessione laterale. Gli obliqui sono esattamente il muscolo che crea la linea a V dei fianchi.</div>
+        <div class="ex-section-lbl">Tecnica</div>
+        <div class="ex-tips">
+          <div class="ex-tip"><strong>Movimento</strong><span>Rotazione, non flessione</span></div>
+          <div class="ex-tip"><strong>Velocità</strong><span>Lento e controllato</span></div>
+          <div class="ex-tip"><strong>Contrazione</strong><span>Tieni 1 secondo in cima</span></div>
+          <div class="ex-tip"><strong>Cambio lato</strong><span>Senza pausa tra dx e sx</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="note">⏰ <strong>Sera:</strong> intensità controllata. Se sei stanco dopo una giornata intensa, salta il pump e concentrati su forza + core. Il core a fine giornata è l'investimento migliore per il V-Cut.</div>
+</div>
+
+<!-- ════════════════════════════════════════
+     MARTEDÌ
+════════════════════════════════════════ -->
+<div class="panel" id="p-mar" style="--ac:var(--blue)">
+  <div class="banner" style="background:linear-gradient(135deg,#082060 0%,#1255A0 100%)">
+    <h2>MARTEDÌ</h2>
+    <p>SPALLE COMPLETE + HIIT · Solo manubri · Mattina</p>
+    <div class="banner-tags"><span class="btag">Deltoidi</span><span class="btag">Spalle posteriori</span><span class="btag">HIIT</span></div>
+  </div>
+
+  <div class="sec">FORZA — recupero 60s</div>
+
+  <div class="ex-wrap" onclick="toggle(this)">
+    <div class="ex-row">
+      <div class="ex-img-box">
+        <img class="ex-img" src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Seated_Dumbbell_Shoulder_Press.gif/320px-Seated_Dumbbell_Shoulder_Press.gif" alt="Shoulder press" crossorigin="anonymous" onerror="this.classList.add('hidden')">
+        <div class="ex-svg-fallback"><svg viewBox="0 0 80 80" width="60"><ellipse cx="40" cy="14" rx="9" ry="9" fill="#b8956a"/><rect x="32" y="22" width="16" height="26" rx="6" fill="#a07848"/><line x1="32" y1="28" x2="14" y2="18" stroke="#b8956a" stroke-width="6" stroke-linecap="round"/><line x1="48" y1="28" x2="66" y2="18" stroke="#b8956a" stroke-width="6" stroke-linecap="round"/><rect x="5" y="13" width="14" height="7" rx="3" fill="#555"/><rect x="61" y="13" width="14" height="7" rx="3" fill="#555"/><rect x="33" y="46" width="7" height="22" rx="3" fill="#a07848"/><rect x="40" y="46" width="7" height="22" rx="3" fill="#a07848"/></svg></div>
+      </div>
+      <div class="ex-body">
+        <div class="ex-name">Shoulder Press Manubri</div>
+        <div class="ex-pills"><span class="pill pill-rep">5 × 6 rep</span><span class="pill pill-tag">Carico progressivo</span></div>
+      </div>
+      <div class="ex-arrow">›</div>
+    </div>
+    <div class="ex-detail">
+      <div class="ex-detail-img-wrap">
+        <img class="ex-detail-img" src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Seated_Dumbbell_Shoulder_Press.gif/640px-Seated_Dumbbell_Shoulder_Press.gif" alt="Shoulder press" crossorigin="anonymous" onerror="this.style.display='none'">
+      </div>
+      <div class="ex-content">
+        <div class="ex-section-lbl">Come eseguire</div>
+        <div class="ex-desc">In piedi o seduto, manubri all'altezza delle orecchie con gomiti a 90°. Spingi verticalmente fino a quasi estensione completa. Questo è il fondamento della larghezza e massa delle spalle. Aumenta il carico ogni settimana — è l'indicatore principale del tuo progresso.</div>
+        <div class="ex-section-lbl">Tecnica</div>
+        <div class="ex-tips">
+          <div class="ex-tip"><strong>Core</strong><span>Contratto — non arcuare la schiena</span></div>
+          <div class="ex-tip"><strong>Gomiti</strong><span>Non bloccare in cima</span></div>
+          <div class="ex-tip"><strong>Discesa</strong><span>2 secondi, controllata</span></div>
+          <div class="ex-tip"><strong>Progresso</strong><span>+1 kg ogni 2 settimane</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ex-wrap" onclick="toggle(this)">
+    <div class="ex-row">
+      <div class="ex-img-box">
+        <img class="ex-img" src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/8e/Lateral_raise_with_dumbbell.jpg/320px-Lateral_raise_with_dumbbell.jpg" alt="Alzate laterali" crossorigin="anonymous" onerror="this.classList.add('hidden')">
+        <div class="ex-svg-fallback"><svg viewBox="0 0 80 80" width="60"><ellipse cx="40" cy="14" rx="9" ry="9" fill="#b8956a"/><rect x="32" y="22" width="16" height="26" rx="6" fill="#a07848"/><line x1="32" y1="32" x2="10" y2="28" stroke="#b8956a" stroke-width="6" stroke-linecap="round"/><line x1="48" y1="32" x2="70" y2="28" stroke="#b8956a" stroke-width="6" stroke-linecap="round"/><rect x="3" y="25" width="10" height="6" rx="3" fill="#555"/><rect x="67" y="25" width="10" height="6" rx="3" fill="#555"/><rect x="33" y="46" width="7" height="22" rx="3" fill="#a07848"/><rect x="40" y="46" width="7" height="22" rx="3" fill="#a07848"/></svg></div>
+      </div>
+      <div class="ex-body">
+        <div class="ex-name">Alzate Laterali Pesanti</div>
+        <div class="ex-pills"><span class="pill pill-rep">4 × 12 rep</span><span class="pill pill-tag">Deltoide medio</span></div>
+      </div>
+      <div class="ex-arrow">›</div>
+    </div>
+    <div class="ex-detail">
+      <div class="ex-detail-img-wrap">
+        <img class="ex-detail-img" src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/8e/Lateral_raise_with_dumbbell.jpg/640px-Lateral_raise_with_dumbbell.jpg" alt="Alzate laterali" crossorigin="anonymous" onerror="this.style.display='none'">
+      </div>
+      <div class="ex-content">
+        <div class="ex-section-lbl">Come eseguire</div>
+        <div class="ex-desc">In piedi, alza i manubri lateralmente fino all'altezza delle spalle. Il deltoide medio è il capo che dà larghezza e forma tonda. Le ultime 2 ripetizioni devono bruciare — se non bruciano, aumenta il peso alla prossima sessione.</div>
+        <div class="ex-section-lbl">Tecnica</div>
+        <div class="ex-tips">
+          <div class="ex-tip"><strong>Pollici</strong><span>Leggermente verso il basso</span></div>
+          <div class="ex-tip"><strong>No slancio</strong><span>Busto fermo, no rimbalzo</span></div>
+          <div class="ex-tip"><strong>Altezza</strong><span>Fino alle spalle, non oltre</span></div>
+          <div class="ex-tip"><strong>Brucia</strong><span>Ultime 2 rep devono fare male</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">DELTOIDE POSTERIORE — forma tonda delle spalle</div>
+
+  <div class="ex-wrap" onclick="toggle(this)">
+    <div class="ex-row">
+      <div class="ex-img-box">
+        <img class="ex-img" src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/f7/Bent-over_lateral_raise.gif/320px-Bent-over_lateral_raise.gif" alt="Reverse fly" crossorigin="anonymous" onerror="this.classList.add('hidden')">
+        <div class="ex-svg-fallback"><svg viewBox="0 0 80 80" width="60"><ellipse cx="22" cy="24" rx="9" ry="9" fill="#b8956a"/><rect x="28" y="30" width="34" height="14" rx="6" fill="#a07848" transform="rotate(10,45,37)"/><line x1="30" y1="36" x2="8" y2="22" stroke="#b8956a" stroke-width="6" stroke-linecap="round"/><line x1="58" y1="38" x2="74" y2="22" stroke="#b8956a" stroke-width="6" stroke-linecap="round"/><rect x="1" y="18" width="10" height="6" rx="3" fill="#555"/><rect x="69" y="17" width="10" height="6" rx="3" fill="#555"/><rect x="55" y="50" width="9" height="26" rx="4" fill="#a07848"/><rect x="63" y="52" width="9" height="24" rx="4" fill="#a07848"/></svg></div>
+      </div>
+      <div class="ex-body">
+        <div class="ex-name">Reverse Fly Busto Piegato</div>
+        <div class="ex-pills"><span class="pill pill-rep">4 × 15 rep</span><span class="pill pill-tag">Deltoide post.</span><span class="pill pill-tag">Postura</span></div>
+      </div>
+      <div class="ex-arrow">›</div>
+    </div>
+    <div class="ex-detail">
+      <div class="ex-detail-img-wrap">
+        <img class="ex-detail-img" src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/f7/Bent-over_lateral_raise.gif/640px-Bent-over_lateral_raise.gif" alt="Reverse fly" crossorigin="anonymous" onerror="this.style.display='none'">
+      </div>
+      <div class="ex-content">
+        <div class="ex-section-lbl">Come eseguire</div>
+        <div class="ex-desc">Busto piegato parallelo al suolo, braccia pendenti. Alza i manubri lateralmente "aprendo le ali". Il deltoide posteriore è il capo più trascurato — la sua mancanza è ciò che rende le spalle piatte viste di lato. Fondamentale anche per la postura.</div>
+        <div class="ex-section-lbl">Tecnica</div>
+        <div class="ex-tips">
+          <div class="ex-tip"><strong>Busto</strong><span>Parallelo al suolo</span></div>
+          <div class="ex-tip"><strong>Apertura</strong><span>Come aprire le ali</span></div>
+          <div class="ex-tip"><strong>Scapole</strong><span>Pinzale in cima</span></div>
+          <div class="ex-tip"><strong>Peso</strong><span>Leggero — muscolo piccolo</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">METABOLICO — circuito ×5, recupero 30s</div>
+
+  <div class="ex-wrap" onclick="toggle(this)">
+    <div class="ex-row">
+      <div class="ex-img-box">
+        <img class="ex-img" src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/f1/Pike_Push_Up.gif/320px-Pike_Push_Up.gif" alt="Pike push-up" crossorigin="anonymous" onerror="this.classList.add('hidden')">
+        <div class="ex-svg-fallback"><svg viewBox="0 0 80 80" width="60"><rect x="5" y="66" width="70" height="4" rx="2" fill="#333"/><ellipse cx="38" cy="18" rx="9" ry="9" fill="#b8956a"/><line x1="34" y1="26" x2="14" y2="66" stroke="#b8956a" stroke-width="7" stroke-linecap="round"/><line x1="42" y1="26" x2="62" y2="66" stroke="#b8956a" stroke-width="7" stroke-linecap="round"/><line x1="38" y1="27" x2="52" y2="58" stroke="#a07848" stroke-width="10" stroke-linecap="round"/><line x1="52" y1="58" x2="48" y2="66" stroke="#a07848" stroke-width="9" stroke-linecap="round"/><line x1="52" y1="58" x2="58" y2="66" stroke="#a07848" stroke-width="9" stroke-linecap="round"/></svg></div>
+      </div>
+      <div class="ex-body">
+        <div class="ex-name">Pike Push-up</div>
+        <div class="ex-pills"><span class="pill pill-rep">5 × max rep</span><span class="pill pill-tag">Deltoide</span></div>
+      </div>
+      <div class="ex-arrow">›</div>
+    </div>
+    <div class="ex-detail">
+      <div class="ex-detail-img-wrap">
+        <img class="ex-detail-img" src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/f1/Pike_Push_Up.gif/640px-Pike_Push_Up.gif" alt="Pike push-up" crossorigin="anonymous" onerror="this.style.display='none'">
+      </div>
+      <div class="ex-content">
+        <div class="ex-section-lbl">Come eseguire</div>
+        <div class="ex-desc">Corpo a V rovesciata (piramide). Abbassa la testa verso il suolo piegando i gomiti. Più il corpo è verticale, più carica la spalla rispetto al petto. Ottimo sostituto dello shoulder press a corpo libero.</div>
+        <div class="ex-section-lbl">Tecnica</div>
+        <div class="ex-tips">
+          <div class="ex-tip"><strong>Forma</strong><span>V rovesciata netta</span></div>
+          <div class="ex-tip"><strong>Abbassa</strong><span>Fino a sfiorare il suolo</span></div>
+          <div class="ex-tip"><strong>Verticalità</strong><span>Più verticale = più spalla</span></div>
+          <div class="ex-tip"><strong>Max</strong><span>Vai fino al cedimento</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ex-wrap" onclick="toggle(this)">
+    <div class="ex-row">
+      <div class="ex-img-box">
+        <img class="ex-img" src="https://upload.wikimedia.org/wikipedia/commons/thumb/9/9e/Burpee_exercise.gif/320px-Burpee_exercise.gif" alt="Burpees" crossorigin="anonymous" onerror="this.classList.add('hidden')">
+        <div class="ex-svg-fallback"><svg viewBox="0 0 80 80" width="60"><ellipse cx="20" cy="12" rx="7" ry="7" fill="#b8956a"/><rect x="14" y="18" width="12" height="18" rx="5" fill="#a07848"/><line x1="14" y1="24" x2="6" y2="18" stroke="#b8956a" stroke-width="5" stroke-linecap="round"/><line x1="26" y1="24" x2="34" y2="18" stroke="#b8956a" stroke-width="5" stroke-linecap="round"/><path d="M4 6 L20 2 L22 6" stroke="#C8102E" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse cx="60" cy="46" rx="7" ry="7" fill="#b8956a"/><rect x="54" y="52" width="12" height="14" rx="5" fill="#a07848" transform="rotate(-80,60,59)"/><line x1="54" y1="56" x2="44" y2="66" stroke="#b8956a" stroke-width="5" stroke-linecap="round"/><line x1="66" y1="56" x2="76" y2="66" stroke="#b8956a" stroke-width="5" stroke-linecap="round"/></svg></div>
+      </div>
+      <div class="ex-body">
+        <div class="ex-name">Burpees</div>
+        <div class="ex-pills"><span class="pill pill-rep">5 × 10 rep</span><span class="pill pill-tag">Full body</span><span class="pill pill-tag">Fat burn</span></div>
+      </div>
+      <div class="ex-arrow">›</div>
+    </div>
+    <div class="ex-detail">
+      <div class="ex-detail-img-wrap">
+        <img class="ex-detail-img" src="https://upload.wikimedia.org/wikipedia/commons/thumb/9/9e/Burpee_exercise.gif/640px-Burpee_exercise.gif" alt="Burpees" crossorigin="anonymous" onerror="this.style.display='none'">
+      </div>
+      <div class="ex-content">
+        <div class="ex-section-lbl">Come eseguire</div>
+        <div class="ex-desc">Squat → plank → push-up → salto con mani sopra la testa. L'esercizio a corpo libero più efficiente per bruciare calorie. Fondamentale nei circuiti HIIT per accelerare la perdita di grasso.</div>
+        <div class="ex-section-lbl">Tecnica</div>
+        <div class="ex-tips">
+          <div class="ex-tip"><strong>Salto</strong><span>Mani sopra la testa (completo)</span></div>
+          <div class="ex-tip"><strong>Ritmo</strong><span>Esplosivo ma costante</span></div>
+          <div class="ex-tip"><strong>No pause</strong><span>Tra le ripetizioni</span></div>
+          <div class="ex-tip"><strong>Respiro</strong><span>Non trattenere mai</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="note" style="--ac:var(--blue)">🔥 <strong>Finisher HIIT:</strong> 12 min · 40s sforzo massimo / 20s recupero — corsa sul posto, salti, mountain climber. Questo finisher è il tuo bruciagrassi principale del martedì.</div>
+</div>
+
+<!-- ════════════════════════════════════════
+     MERCOLEDÌ
+════════════════════════════════════════ -->
+<div class="panel" id="p-mer" style="--ac:var(--amber)">
+  <div class="banner" style="background:linear-gradient(135deg,#5A3800 0%,#C47F00 100%)">
+    <h2>MERCOLEDÌ</h2>
+    <p>CORE & V-CUT + CARDIO · Solo manubri · Mattina</p>
+    <div class="banner-tags"><span class="btag">V-Cut</span><span class="btag">Obliqui</span><span class="btag">LISS bruciagrassi</span></div>
+  </div>
+
+  <div class="note" style="--ac:var(--amber)">🎯 <strong>Il giorno chiave per il fisico asciutto.</strong> Core intenso + 25-30 min LISS a stomaco quasi vuoto = massima ossidazione dei grassi. Non saltarlo mai.</div>
+
+  <div class="sec">CIRCUITO CORE ×6 — 20s tra esercizi · 60s tra giri</div>
+
+  <div class="ex-wrap" onclick="toggle(this)">
+    <div class="ex-row">
+      <div class="ex-img-box">
+        <img class="ex-img" src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/bc/Lying_Leg_Raise.gif/320px-Lying_Leg_Raise.gif" alt="Leg raises" crossorigin="anonymous" onerror="this.classList.add('hidden')">
+        <div class="ex-svg-fallback"><svg viewBox="0 0 80 80" width="60"><rect x="5" y="56" width="70" height="4" rx="2" fill="#333"/><ellipse cx="15" cy="49" rx="8" ry="8" fill="#b8956a"/><rect x="20" y="45" width="30" height="14" rx="6" fill="#a07848"/><line x1="52" y1="52" x2="68" y2="34" stroke="#a07848" stroke-width="7" stroke-linecap="round"/></svg></div>
+      </div>
+      <div class="ex-body">
+        <div class="ex-name">Leg Raises</div>
+        <div class="ex-pills"><span class="pill pill-rep">6 × 15 rep</span><span class="pill pill-tag">Basso addome</span></div>
+      </div>
+      <div class="ex-arrow">›</div>
+    </div>
+    <div class="ex-detail">
+      <div class="ex-detail-img-wrap">
+        <img class="ex-detail-img" src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/bc/Lying_Leg_Raise.gif/640px-Lying_Leg_Raise.gif" alt="Leg raises" crossorigin="anonymous" onerror="this.style.display='none'">
+      </div>
+      <div class="ex-content">
+        <div class="ex-section-lbl">Come eseguire</div>
+        <div class="ex-desc">6 giri oggi — questo è il volume che costruisce il basso addome. Qualità prima di tutto: lombare sempre a terra, discesa lenta. Nei giri finali il bruciore sarà intenso — è normale e necessario.</div>
+        <div class="ex-section-lbl">Tecnica</div>
+        <div class="ex-tips">
+          <div class="ex-tip"><strong>⚠️ CRITICO</strong><span>Lombare sempre a terra</span></div>
+          <div class="ex-tip"><strong>Discesa</strong><span>3-4 sec, non toccare terra</span></div>
+          <div class="ex-tip"><strong>6 giri</strong><span>Questo è il giorno del core</span></div>
+          <div class="ex-tip"><strong>Pausa</strong><span>60s solo tra i giri</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ex-wrap" onclick="toggle(this)">
+    <div class="ex-row">
+      <div class="ex-img-box">
+        <img class="ex-img" src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/74/Reverse_crunch.gif/320px-Reverse_crunch.gif" alt="Reverse crunch" crossorigin="anonymous" onerror="this.classList.add('hidden')">
+        <div class="ex-svg-fallback"><svg viewBox="0 0 80 80" width="60"><rect x="5" y="60" width="70" height="4" rx="2" fill="#333"/><ellipse cx="15" cy="52" rx="8" ry="8" fill="#b8956a"/><rect x="20" y="48" width="28" height="14" rx="6" fill="#a07848"/><rect x="44" y="34" width="18" height="20" rx="7" fill="#a07848"/><line x1="44" y1="38" x2="36" y2="24" stroke="#a07848" stroke-width="8" stroke-linecap="round"/><line x1="58" y1="38" x2="62" y2="24" stroke="#a07848" stroke-width="8" stroke-linecap="round"/></svg></div>
+      </div>
+      <div class="ex-body">
+        <div class="ex-name">Reverse Crunch</div>
+        <div class="ex-pills"><span class="pill pill-rep">6 × 15 rep</span><span class="pill pill-tag">Basso addome</span></div>
+      </div>
+      <div class="ex-arrow">›</div>
+    </div>
+    <div class="ex-detail">
+      <div class="ex-detail-img-wrap">
+        <img class="ex-detail-img" src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/74/Reverse_crunch.gif/640px-Reverse_crunch.gif" alt="Reverse crunch" crossorigin="anonymous" onerror="this.style.display='none'">
+      </div>
+      <div class="ex-content">
+        <div class="ex-section-lbl">Come eseguire</div>
+        <div class="ex-desc">Sdraiato, gambe piegate a 90°. Solleva il bacino verso il soffitto portando le ginocchia al petto. L'inversione del movimento rispetto al crunch classico isola il basso addome in modo molto più efficace.</div>
+        <div class="ex-section-lbl">Tecnica</div>
+        <div class="ex-tips">
+          <div class="ex-tip"><strong>Movimento</strong><span>Solleva il BACINO, non le gambe</span></div>
+          <div class="ex-tip"><strong>Velocità</strong><span>Lento e controllato</span></div>
+          <div class="ex-tip"><strong>Mani</strong><span>A terra per supporto</span></div>
+          <div class="ex-tip"><strong>Respiro</strong><span>Espira sollevando</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ex-wrap" onclick="toggle(this)">
+    <div class="ex-row">
+      <div class="ex-img-box">
+        <img class="ex-img" src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/07/Oblique_Crunch.gif/320px-Oblique_Crunch.gif" alt="Oblique crunch" crossorigin="anonymous" onerror="this.classList.add('hidden')">
+        <div class="ex-svg-fallback"><svg viewBox="0 0 80 80" width="60"><ellipse cx="18" cy="42" rx="9" ry="9" fill="#b8956a"/><rect x="22" y="46" width="35" height="14" rx="6" fill="#a07848" transform="rotate(-15,39,53)"/><path d="M50 45 Q60 38 68 48" stroke="#a07848" stroke-width="8" fill="none" stroke-linecap="round"/></svg></div>
+      </div>
+      <div class="ex-body">
+        <div class="ex-name">Oblique Crunch dx + sx</div>
+        <div class="ex-pills"><span class="pill pill-rep">6 × 15 p/lato</span><span class="pill pill-tag">V-Cut obliqui</span></div>
+      </div>
+      <div class="ex-arrow">›</div>
+    </div>
+    <div class="ex-detail">
+      <div class="ex-detail-img-wrap">
+        <img class="ex-detail-img" src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/07/Oblique_Crunch.gif/640px-Oblique_Crunch.gif" alt="Oblique crunch" crossorigin="anonymous" onerror="this.style.display='none'">
+      </div>
+      <div class="ex-content">
+        <div class="ex-section-lbl">Come eseguire</div>
+        <div class="ex-desc">Oggi fai 6 giri. Questo volume, costante nelle 12 settimane, costruisce la linea obliqua caratteristica del V-Cut. È la differenza tra un addome piatto generico e un addome esteticamente definito.</div>
+        <div class="ex-section-lbl">Tecnica</div>
+        <div class="ex-tips">
+          <div class="ex-tip"><strong>Rotazione</strong><span>Non flessione laterale</span></div>
+          <div class="ex-tip"><strong>Contrazione</strong><span>1 secondo in cima</span></div>
+          <div class="ex-tip"><strong>Volume</strong><span>6 giri = dose ottimale</span></div>
+          <div class="ex-tip"><strong>Alternanza</strong><span>Senza pausa tra i lati</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ex-wrap" onclick="toggle(this)">
+    <div class="ex-row">
+      <div class="ex-img-box">
+        <img class="ex-img" src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/85/Side_plank_pose.jpg/320px-Side_plank_pose.jpg" alt="Side plank" crossorigin="anonymous" onerror="this.classList.add('hidden')">
+        <div class="ex-svg-fallback"><svg viewBox="0 0 80 80" width="60"><rect x="5" y="58" width="70" height="4" rx="2" fill="#333"/><ellipse cx="18" cy="40" rx="9" ry="9" fill="#b8956a"/><rect x="24" y="40" width="44" height="14" rx="6" fill="#a07848" transform="rotate(10,46,47)"/><line x1="22" y1="50" x2="14" y2="60" stroke="#b8956a" stroke-width="7" stroke-linecap="round"/><line x1="22" y1="44" x2="28" y2="28" stroke="#b8956a" stroke-width="6" stroke-linecap="round"/><rect x="56" y="54" width="24" height="10" rx="5" fill="#a07848"/></svg></div>
+      </div>
+      <div class="ex-body">
+        <div class="ex-name">Plank Laterale dx + sx</div>
+        <div class="ex-pills"><span class="pill pill-rep">6 × 40s p/lato</span><span class="pill pill-tag">Obliqui profondi</span></div>
+      </div>
+      <div class="ex-arrow">›</div>
+    </div>
+    <div class="ex-detail">
+      <div class="ex-detail-img-wrap">
+        <img class="ex-detail-img" src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/85/Side_plank_pose.jpg/640px-Side_plank_pose.jpg" alt="Side plank" crossorigin="anonymous" onerror="this.style.display='none'">
+      </div>
+      <div class="ex-content">
+        <div class="ex-section-lbl">Come eseguire</div>
+        <div class="ex-desc">Posizione laterale su un avambraccio. Il corpo è dritto come un asse dalla testa ai piedi. Isola gli obliqui isometricamente — essenziale per il V-Cut e per la stabilità del core profondo.</div>
+        <div class="ex-section-lbl">Tecnica</div>
+        <div class="ex-tips">
+          <div class="ex-tip"><strong>Spalla</strong><span>Sopra il gomito sempre</span></div>
+          <div class="ex-tip"><strong>Anca</strong><span>ALTA, non lasciarla scendere</span></div>
+          <div class="ex-tip"><strong>Corpo</strong><span>Perfettamente dritto</span></div>
+          <div class="ex-tip"><strong>Sguardo</strong><span>Avanti, non in basso</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ex-wrap" onclick="toggle(this)">
+    <div class="ex-row">
+      <div class="ex-img-box">
+        <img class="ex-img" src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/42/Mountain_climber_exercise.gif/320px-Mountain_climber_exercise.gif" alt="Mountain climber" crossorigin="anonymous" onerror="this.classList.add('hidden')">
+        <div class="ex-svg-fallback"><svg viewBox="0 0 80 80" width="60"><rect x="5" y="60" width="70" height="4" rx="2" fill="#333"/><ellipse cx="18" cy="44" rx="8" ry="8" fill="#b8956a"/><rect x="24" y="40" width="36" height="14" rx="6" fill="#a07848"/><line x1="26" y1="52" x2="14" y2="62" stroke="#b8956a" stroke-width="7" stroke-linecap="round"/><line x1="56" y1="52" x2="68" y2="62" stroke="#b8956a" stroke-width="7" stroke-linecap="round"/><path d="M60 48 Q68 52 64 60" stroke="#a07848" stroke-width="8" fill="none" stroke-linecap="round"/><line x1="60" y1="48" x2="72" y2="60" stroke="#a07848" stroke-width="7" stroke-linecap="round" opacity="0.5"/></svg></div>
+      </div>
+      <div class="ex-body">
+        <div class="ex-name">Mountain Climber</div>
+        <div class="ex-pills"><span class="pill pill-rep">6 × 45s</span><span class="pill pill-tag">Core + cardio</span></div>
+      </div>
+      <div class="ex-arrow">›</div>
+    </div>
+    <div class="ex-detail">
+      <div class="ex-detail-img-wrap">
+        <img class="ex-detail-img" src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/42/Mountain_climber_exercise.gif/640px-Mountain_climber_exercise.gif" alt="Mountain climber" crossorigin="anonymous" onerror="this.style.display='none'">
+      </div>
+      <div class="ex-content">
+        <div class="ex-section-lbl">Come eseguire</div>
+        <div class="ex-desc">In posizione di plank alta, porta alternativamente le ginocchia verso il petto. Combina lavoro muscolare del core con effetto cardio. La velocità moderata massimizza il lavoro muscolare rispetto all'effetto puramente aerobico.</div>
+        <div class="ex-section-lbl">Tecnica</div>
+        <div class="ex-tips">
+          <div class="ex-tip"><strong>Fianchi</strong><span>BASSI, non alzarli</span></div>
+          <div class="ex-tip"><strong>Core</strong><span>Sempre contratto</span></div>
+          <div class="ex-tip"><strong>Ritmo</strong><span>Moderato, qualità > velocità</span></div>
+          <div class="ex-tip"><strong>Spalle</strong><span>Sopra i polsi</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ex-wrap" onclick="toggle(this)">
+    <div class="ex-row">
+      <div class="ex-img-box">
+        <img class="ex-img" src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/f5/Flutter_kick.gif/320px-Flutter_kick.gif" alt="Flutter kicks" crossorigin="anonymous" onerror="this.classList.add('hidden')">
+        <div class="ex-svg-fallback"><svg viewBox="0 0 80 80" width="60"><rect x="5" y="56" width="70" height="4" rx="2" fill="#333"/><ellipse cx="14" cy="48" rx="8" ry="8" fill="#b8956a"/><rect x="20" y="44" width="30" height="14" rx="6" fill="#a07848"/><line x1="52" y1="50" x2="70" y2="38" stroke="#a07848" stroke-width="7" stroke-linecap="round"/><line x1="52" y1="54" x2="70" y2="58" stroke="#a07848" stroke-width="6" stroke-linecap="round" opacity="0.5"/></svg></div>
+      </div>
+      <div class="ex-body">
+        <div class="ex-name">Flutter Kicks</div>
+        <div class="ex-pills"><span class="pill pill-rep">6 × 30s</span><span class="pill pill-tag">Basso addome</span></div>
+      </div>
+      <div class="ex-arrow">›</div>
+    </div>
+    <div class="ex-detail">
+      <div class="ex-detail-img-wrap">
+        <img class="ex-detail-img" src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/f5/Flutter_kick.gif/640px-Flutter_kick.gif" alt="Flutter kicks" crossorigin="anonymous" onerror="this.style.display='none'">
+      </div>
+      <div class="ex-content">
+        <div class="ex-section-lbl">Come eseguire</div>
+        <div class="ex-desc">L'esercizio finale del circuito — quando il core è già stanco. Gambe dritte, alternanza veloce a 15 cm da terra. La costanza nel completare i 6 giri anche quando brucia è ciò che porta i risultati visibili.</div>
+        <div class="ex-section-lbl">Tecnica</div>
+        <div class="ex-tips">
+          <div class="ex-tip"><strong>Altezza</strong><span>15 cm da terra sempre</span></div>
+          <div class="ex-tip"><strong>Gambe</strong><span>Dritte, non piegate</span></div>
+          <div class="ex-tip"><strong>Mani</strong><span>Sotto il sedere</span></div>
+          <div class="ex-tip"><strong>Mentalità</strong><span>Reggi anche quando brucia</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="note" style="--ac:var(--amber)">🏃 <strong>LISS subito dopo il core:</strong> 25–30 min corsa leggera 6.5–7 km/h oppure bike. Glicogeno basso = bruci grassi al massimo. Poi 10 min spalle: Arnold press 3×12 + Alzate frontali 3×12.</div>
+</div>
+
+<!-- ════════════════════════════════════════
+     GIOVEDÌ
+════════════════════════════════════════ -->
+<div class="panel" id="p-gio" style="--ac:var(--purple)">
+  <div class="banner" style="background:linear-gradient(135deg,#280050 0%,#5C1590 100%)">
+    <h2>GIOVEDÌ</h2>
+    <p>PETTO + SPALLE PUMP + CORE · Solo manubri · Mattina</p>
+    <div class="banner-tags"><span class="btag">Pump Estetico</span><span class="btag">Superset</span><span class="btag">V-Cut</span></div>
+  </div>
+
+  <div class="sec">SUPERSET A ×5 — recupero 45s</div>
+
+  <div class="ex-wrap" onclick="toggle(this)">
+    <div class="ex-row">
+      <div class="ex-img-box">
+        <img class="ex-img" src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/59/Floor_press_with_dumbbell.jpg/320px-Floor_press_with_dumbbell.jpg" alt="Floor press" crossorigin="anonymous" onerror="this.classList.add('hidden')">
+        <div class="ex-svg-fallback"><svg viewBox="0 0 80 80" width="60"><rect x="5" y="52" width="70" height="4" rx="2" fill="#333"/><ellipse cx="22" cy="46" rx="9" ry="9" fill="#b8956a"/><rect x="28" y="42" width="32" height="14" rx="6" fill="#a07848"/><line x1="30" y1="36" x2="22" y2="22" stroke="#b8956a" stroke-width="5" stroke-linecap="round"/><line x1="50" y1="36" x2="58" y2="22" stroke="#b8956a" stroke-width="5" stroke-linecap="round"/><rect x="13" y="17" width="18" height="7" rx="3" fill="#555"/><rect x="49" y="17" width="18" height="7" rx="3" fill="#555"/></svg></div>
+      </div>
+      <div class="ex-body">
+        <div class="ex-name">Floor Press × Push-up Max</div>
+        <div class="ex-pills"><span class="pill pill-rep">5 × 12 + max</span><span class="pill pill-tag">Pump petto</span><span class="pill pill-tag">No pausa</span></div>
+      </div>
+      <div class="ex-arrow">›</div>
+    </div>
+    <div class="ex-detail">
+      <div class="ex-detail-img-wrap">
+        <img class="ex-detail-img" src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/59/Floor_press_with_dumbbell.jpg/640px-Floor_press_with_dumbbell.jpg" alt="Floor press" crossorigin="anonymous" onerror="this.style.display='none'">
+      </div>
+      <div class="ex-content">
+        <div class="ex-section-lbl">Come eseguire il superset</div>
+        <div class="ex-desc">Floor press 12 rep con carico moderato → immediatamente push-up max senza pausa. Il petto è pre-affaticato dal press, quindi anche 6-8 push-up aggiuntivi sono molto efficaci. 45s di recupero dopo il superset completo.</div>
+        <div class="ex-section-lbl">Tecnica</div>
+        <div class="ex-tips">
+          <div class="ex-tip"><strong>Carico</strong><span>Moderato — non massimale</span></div>
+          <div class="ex-tip"><strong>Superset</strong><span>Zero pausa tra i due esercizi</span></div>
+          <div class="ex-tip"><strong>Pump</strong><span>Senti il petto riempirsi</span></div>
+          <div class="ex-tip"><strong>Recupero</strong><span>45s SOLO dopo il superset</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">SUPERSET B ×4 — recupero 45s</div>
+
+  <div class="ex-wrap" onclick="toggle(this)">
+    <div class="ex-row">
+      <div class="ex-img-box">
+        <img class="ex-img" src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/1e/Arnold_press_exercise.gif/320px-Arnold_press_exercise.gif" alt="Arnold press" crossorigin="anonymous" onerror="this.classList.add('hidden')">
+        <div class="ex-svg-fallback"><svg viewBox="0 0 80 80" width="60"><ellipse cx="40" cy="14" rx="9" ry="9" fill="#b8956a"/><rect x="32" y="22" width="16" height="26" rx="6" fill="#a07848"/><line x1="32" y1="30" x2="14" y2="24" stroke="#b8956a" stroke-width="6" stroke-linecap="round"/><line x1="48" y1="30" x2="66" y2="24" stroke="#b8956a" stroke-width="6" stroke-linecap="round"/><rect x="6" y="19" width="12" height="7" rx="3" fill="#555"/><rect x="62" y="19" width="12" height="7" rx="3" fill="#555"/><path d="M12 15 Q14 8 20 12" stroke="#C8102E" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="M68 15 Q66 8 60 12" stroke="#C8102E" stroke-width="1.5" fill="none" stroke-linecap="round"/><rect x="33" y="46" width="7" height="22" rx="3" fill="#a07848"/><rect x="40" y="46" width="7" height="22" rx="3" fill="#a07848"/></svg></div>
+      </div>
+      <div class="ex-body">
+        <div class="ex-name">Alzate Laterali × Arnold Press</div>
+        <div class="ex-pills"><span class="pill pill-rep">4 × 15 + 10</span><span class="pill pill-tag">Spalla 360°</span><span class="pill pill-tag">No pausa</span></div>
+      </div>
+      <div class="ex-arrow">›</div>
+    </div>
+    <div class="ex-detail">
+      <div class="ex-detail-img-wrap">
+        <img class="ex-detail-img" src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/1e/Arnold_press_exercise.gif/640px-Arnold_press_exercise.gif" alt="Arnold press" crossorigin="anonymous" onerror="this.style.display='none'">
+      </div>
+      <div class="ex-content">
+        <div class="ex-section-lbl">Come eseguire</div>
+        <div class="ex-desc">Alzate laterali 15 rep → immediatamente Arnold press 10 rep. L'Arnold press (inventato da Schwarzenegger) parte con i palmi verso di te e ruota fino ad avere i palmi in fuori — colpisce tutti e 3 i capi del deltoide in un movimento solo.</div>
+        <div class="ex-section-lbl">Tecnica Arnold press</div>
+        <div class="ex-tips">
+          <div class="ex-tip"><strong>Partenza</strong><span>Palmi verso il viso</span></div>
+          <div class="ex-tip"><strong>Rotazione</strong><span>Lenta mentre spingi</span></div>
+          <div class="ex-tip"><strong>Fine</strong><span>Palmi in fuori in cima</span></div>
+          <div class="ex-tip"><strong>Ritorno</strong><span>Inverti la rotazione scendendo</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">SUPERSET C ×3 — recupero 45s</div>
+
+  <div class="ex-wrap" onclick="toggle(this)">
+    <div class="ex-row">
+      <div class="ex-img-box">
+        <img class="ex-img" src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/f7/Bent-over_lateral_raise.gif/320px-Bent-over_lateral_raise.gif" alt="Reverse fly" crossorigin="anonymous" onerror="this.classList.add('hidden')">
+        <div class="ex-svg-fallback"><svg viewBox="0 0 80 80" width="60"><ellipse cx="22" cy="24" rx="9" ry="9" fill="#b8956a"/><rect x="28" y="30" width="34" height="14" rx="6" fill="#a07848" transform="rotate(10,45,37)"/><line x1="30" y1="36" x2="8" y2="22" stroke="#b8956a" stroke-width="6" stroke-linecap="round"/><line x1="58" y1="38" x2="74" y2="22" stroke="#b8956a" stroke-width="6" stroke-linecap="round"/></svg></div>
+      </div>
+      <div class="ex-body">
+        <div class="ex-name">Reverse Fly × Push-up Diamante</div>
+        <div class="ex-pills"><span class="pill pill-rep">3 × 15 + 12</span><span class="pill pill-tag">Deltoide post.</span><span class="pill pill-tag">Tricipiti</span></div>
+      </div>
+      <div class="ex-arrow">›</div>
+    </div>
+    <div class="ex-detail">
+      <div class="ex-detail-img-wrap">
+        <img class="ex-detail-img" src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/f7/Bent-over_lateral_raise.gif/640px-Bent-over_lateral_raise.gif" alt="Reverse fly" crossorigin="anonymous" onerror="this.style.display='none'">
+      </div>
+      <div class="ex-content">
+        <div class="ex-section-lbl">Come eseguire</div>
+        <div class="ex-desc">Reverse fly 15 rep → push-up diamante 12 rep senza pausa. Il reverse fly allena il deltoide posteriore mentre il push-up diamante allena i tricipiti — muscoli diversi, nessun interferenza, recupero zero tra i due.</div>
+        <div class="ex-section-lbl">Tecnica</div>
+        <div class="ex-tips">
+          <div class="ex-tip"><strong>Busto</strong><span>Parallelo al suolo nel fly</span></div>
+          <div class="ex-tip"><strong>Scapole</strong><span>Pinza in cima nel fly</span></div>
+          <div class="ex-tip"><strong>Diamante</strong><span>Mani a triangolo sotto petto</span></div>
+          <div class="ex-tip"><strong>Gomiti</strong><span>Vicini al corpo nel diamante</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">CORE V-CUT FINALE ×4</div>
+
+  <div class="ex-wrap" onclick="toggle(this)">
+    <div class="ex-row">
+      <div class="ex-img-box">
+        <img class="ex-img" src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/bc/Lying_Leg_Raise.gif/320px-Lying_Leg_Raise.gif" alt="Leg raises" crossorigin="anonymous" onerror="this.classList.add('hidden')">
+        <div class="ex-svg-fallback"><svg viewBox="0 0 80 80" width="60"><rect x="5" y="56" width="70" height="4" rx="2" fill="#333"/><ellipse cx="15" cy="49" rx="8" ry="8" fill="#b8956a"/><rect x="20" y="45" width="30" height="14" rx="6" fill="#a07848"/><line x1="52" y1="52" x2="68" y2="34" stroke="#a07848" stroke-width="7" stroke-linecap="round"/></svg></div>
+      </div>
+      <div class="ex-body">
+        <div class="ex-name">Leg Raises + Side Plank Hip</div>
+        <div class="ex-pills"><span class="pill pill-rep">4 × 15 + 12 p/l</span><span class="pill pill-tag">V-Cut totale</span></div>
+      </div>
+      <div class="ex-arrow">›</div>
+    </div>
+    <div class="ex-detail">
+      <div class="ex-detail-img-wrap">
+        <img class="ex-detail-img" src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/85/Side_plank_pose.jpg/640px-Side_plank_pose.jpg" alt="Side plank" crossorigin="anonymous" onerror="this.style.display='none'">
+      </div>
+      <div class="ex-content">
+        <div class="ex-section-lbl">Side Plank + Sollevamento Anca</div>
+        <div class="ex-desc">La variante dinamica del side plank è l'esercizio più efficace per il V-Cut: dal plank laterale abbassa l'anca verso il suolo e riportala in alto. Il range di movimento aggiuntivo stimola gli obliqui molto più dell'isometrico classico.</div>
+        <div class="ex-section-lbl">Tecnica</div>
+        <div class="ex-tips">
+          <div class="ex-tip"><strong>Abbassa</strong><span>Lento, 2 secondi</span></div>
+          <div class="ex-tip"><strong>Solleva</strong><span>Esplosivo verso l'alto</span></div>
+          <div class="ex-tip"><strong>Allineamento</strong><span>Non perdere la posizione</span></div>
+          <div class="ex-tip"><strong>Lato</strong><span>Completa tutto un lato poi cambia</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     VENERDÌ
+════════════════════════════════════════ -->
+<div class="panel" id="p-ven" style="--ac:#666">
+  <div class="banner" style="background:linear-gradient(135deg,#111 0%,#2a2a2a 100%)">
+    <h2>VENERDÌ</h2>
+    <p>BARRY'S BOOTCAMP · HIIT · Mattina</p>
+    <div class="banner-tags"><span class="btag">HIIT</span><span class="btag">Full Body</span><span class="btag">Fat Burn</span></div>
+  </div>
+  <div class="rest">
+    <div class="rest-icon">🔥</div>
+    <h3>BARRY'S BOOTCAMP</h3>
+    <p>Sessione esterna ad alta intensità. È il tuo HIIT settimanale principale. Non aggiungere nulla prima o dopo.</p>
+    <div class="rest-card">Con Barry's venerdì + corsa sabato hai 2 sessioni cardio/HIIT consecutive — perfette per accelerare il deficit calorico e la perdita di grasso della settimana. Recupera bene nel pomeriggio.</div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     SABATO
+════════════════════════════════════════ -->
+<div class="panel" id="p-sab" style="--ac:var(--green)">
+  <div class="banner" style="background:linear-gradient(135deg,#0C2E14 0%,#1E6B2E 100%)">
+    <h2>SABATO</h2>
+    <p>CORSA · Cardio medio · Mattina</p>
+    <div class="banner-tags"><span class="btag">LISS</span><span class="btag">130–145 bpm</span><span class="btag">Bruciagrassi</span></div>
+  </div>
+  <div class="rest">
+    <div class="rest-icon">🏃</div>
+    <h3>45–60 MINUTI</h3>
+    <p>Ritmo medio, frequenza cardiaca 130–145 bpm. Non troppo lento — è il secondo bruciagrassi della settimana insieme a Barry's venerdì.</p>
+    <div class="rest-card">Ascolta musica o podcast e goditi il movimento. Questa corsa, sommata a Barry's, crea il deficit calorico settimanale necessario per perdere 0.5 kg di grasso a settimana.</div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     DIETA
+════════════════════════════════════════ -->
+<div class="panel" id="p-diet" style="--ac:#C4A010">
+  <div class="banner" style="background:linear-gradient(135deg,#3A2500 0%,#8B5E00 100%)">
+    <h2>STRATEGIA ALIMENTARE</h2>
+    <p>Vita in hotel · Mangiare fuori · Deficit intelligente</p>
+    <div class="banner-tags"><span class="btag">4–6 kg in 8 settimane</span><span class="btag">Preserva il muscolo</span></div>
+  </div>
+
+  <div class="note" style="--ac:#C4A010">💡 <strong>La regola del 70/30:</strong> il fisico asciutto si costruisce per il 70% a tavola e per il 30% in palestra. Con questo piano alimentare + l'allenamento, i risultati si vedono in 3–4 settimane.</div>
+
+  <div class="sec">TARGET MACRO GIORNALIERI</div>
+  <div class="macro-grid">
+    <div class="macro-card"><div class="macro-val" style="color:#FF8096">170–180g</div><div class="macro-lbl">Proteine</div><div class="macro-desc">2g/kg · Priorità assoluta</div></div>
+    <div class="macro-card"><div class="macro-val" style="color:#64B5F6">150–200g</div><div class="macro-lbl">Carboidrati</div><div class="macro-desc">Concentrati pre-workout</div></div>
+    <div class="macro-card"><div class="macro-val" style="color:#81C784">60–70g</div><div class="macro-lbl">Grassi</div><div class="macro-desc">Sani: olio, noci, avocado</div></div>
+    <div class="macro-card"><div class="macro-val" style="color:#FFD54F">≈2200</div><div class="macro-lbl">Calorie</div><div class="macro-desc">Deficit 400–500 kcal/die</div></div>
+    <div class="macro-card"><div class="macro-val" style="color:#4FC3F7">3+ L</div><div class="macro-lbl">Acqua</div><div class="macro-desc">Riduce ritenzione</div></div>
+    <div class="macro-card"><div class="macro-val" style="color:#FF8A65">–500</div><div class="macro-lbl">kcal/giorno</div><div class="macro-desc">Deficit sostenibile</div></div>
+  </div>
+
+  <div class="sec">PASTI — ESEMPI PRATICI</div>
+
+  <div class="meal-card">
+    <div class="meal-head">☀️ Colazione (7:00–8:00) — pre-allenamento</div>
+    <ul class="meal-list">
+      <li>Uova strapazzate o sode (3–4) + fetta di pane tostato</li>
+      <li>Yogurt greco 0% (200g) + frutta fresca + frutta secca 20g</li>
+      <li>Bresaola o tacchino (80g) + frutta</li>
+      <li>Cappuccino senza zucchero — ok ogni mattina</li>
+      <li class="no">Cornetti, succhi, cereali zuccherati, marmellate</li>
+    </ul>
+  </div>
+
+  <div class="meal-card">
+    <div class="meal-head">🥗 Pranzo (12:00–13:30) — post-workout</div>
+    <ul class="meal-list">
+      <li>Petto di pollo (200g) + verdure grigliate + patata media</li>
+      <li>Insalata proteica: tonno + legumi + uova + olio EVO</li>
+      <li>Burger senza pane (o pane integrale) + insalata + uova</li>
+      <li>Pasta integrale al pomodoro + proteina a parte (non insieme)</li>
+      <li>Salmone con verdure — ottima scelta ovunque</li>
+      <li class="no">Fritti, pasta cremosa, salse pesanti, dessert</li>
+    </ul>
+  </div>
+
+  <div class="meal-card">
+    <div class="meal-head">🍽 Cena (19:30–21:00) — LEGGERA, no carb</div>
+    <ul class="meal-list">
+      <li>Salmone o branzino (200g) + verdure grigliate o al vapore</li>
+      <li>Petto di pollo o tacchino + insalata grande con olio</li>
+      <li>Frittata di uova (3–4) + verdure saltate</li>
+      <li>Sushi: sashimi › nigiri › rolls (in questo ordine di preferenza)</li>
+      <li>Zuppa di legumi o minestrone — ottima scelta in hotel</li>
+      <li class="no">Pasta, riso, pane, patate, pizza la sera</li>
+    </ul>
+  </div>
+
+  <div class="meal-card">
+    <div class="meal-head">🍎 Spuntini (solo se necessario)</div>
+    <ul class="meal-list">
+      <li>Frutta secca 30g (mandorle, noci, anacardi)</li>
+      <li>Yogurt greco 0% (150g)</li>
+      <li>Bresaola o tacchino in fetta</li>
+      <li>Barretta proteica: +20g proteine, –10g zuccheri</li>
+    </ul>
+  </div>
+
+  <div class="sec">STRATEGIE AL RISTORANTE</div>
+  <div class="strat-grid">
+    <div class="strat-card"><h4>💬 Personalizza</h4><p>Chiedi sempre: "senza salsa", "verdure al posto patatine", "alla griglia". I ristoranti lo fanno sempre.</p></div>
+    <div class="strat-card"><h4>🍞 Pane sul tavolo</h4><p>Fallo togliere. La fonte di calorie vuote più facile da eliminare senza sacrifici veri.</p></div>
+    <div class="strat-card"><h4>🍷 Alcol: 80/20</h4><p>Max 1–2x a settimana. Vino rosso o spirits secchi. No cocktail zuccherati, no birra.</p></div>
+    <div class="strat-card"><h4>⏰ Timing</h4><p>Ceni tardi? Pranzo leggero (solo proteina + verdure). Il deficit si bilancia nell'arco della giornata.</p></div>
+    <div class="strat-card"><h4>🏨 Hotel colazione</h4><p>Uova, affettato magro, yogurt greco, frutta. Skip: cornetto, succhi, cereali.</p></div>
+    <div class="strat-card"><h4>🥩 Proteina prima</h4><p>Scegli il piatto proteico e costruisci attorno. Non partire mai dal pane o dall'antipasto.</p></div>
+  </div>
+
+  <div class="sec">PROGRESSIONE 12 SETTIMANE</div>
+  <div class="prog-grid">
+    <div class="prog-card"><div class="prog-weeks">Sett. 1–3</div><div class="prog-desc">📦 Adattamento. Impara i movimenti. Recupero 60s. Peso moderato.</div></div>
+    <div class="prog-card"><div class="prog-weeks">Sett. 4–6</div><div class="prog-desc">💪 Carico. +peso su press e shoulder press. Recupero 45–60s.</div></div>
+    <div class="prog-card"><div class="prog-weeks">Sett. 7–9</div><div class="prog-desc">🔥 Intensità. Recupero 30–40s. +1 giro ai circuiti.</div></div>
+    <div class="prog-card"><div class="prog-weeks">Sett. 10–12</div><div class="prog-desc">🚀 Peak. Superset ovunque. HIIT più lungo. Massima intensità.</div></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     BOTTOM NAV
+════════════════════════════════════════ -->
+<nav class="nav">
+  <button class="nav-item on" style="--ac:var(--red)" onclick="go('lun',this)">
+    <span class="nav-icon">🔴</span>Lun
+  </button>
+  <button class="nav-item" style="--ac:var(--blue)" onclick="go('mar',this)">
+    <span class="nav-icon">🔵</span>Mar
+  </button>
+  <button class="nav-item" style="--ac:var(--amber)" onclick="go('mer',this)">
+    <span class="nav-icon">🟡</span>Mer
+  </button>
+  <button class="nav-item" style="--ac:var(--purple)" onclick="go('gio',this)">
+    <span class="nav-icon">🟣</span>Gio
+  </button>
+  <button class="nav-item" style="--ac:#555" onclick="go('ven',this)">
+    <span class="nav-icon">⚫</span>Ven
+  </button>
+  <button class="nav-item" style="--ac:var(--green)" onclick="go('sab',this)">
+    <span class="nav-icon">🟢</span>Sab
+  </button>
+  <button class="nav-item" style="--ac:#C4A010" onclick="go('diet',this)">
+    <span class="nav-icon">🥩</span>Dieta
+  </button>
+</nav>
+
+<script>
+function go(id, btn) {
+  document.querySelectorAll('.panel').forEach(function(p){ p.classList.remove('on'); });
+  document.querySelectorAll('.nav-item').forEach(function(b){ b.classList.remove('on'); });
+  var panel = document.getElementById('p-' + id);
+  if (panel) panel.classList.add('on');
+  btn.classList.add('on');
+  window.scrollTo(0, 0);
+}
+
+function toggle(wrap) {
+  var isOpen = wrap.classList.contains('open');
+  // Close all others first
+  document.querySelectorAll('.ex-wrap.open').forEach(function(w){
+    w.classList.remove('open');
+  });
+  if (!isOpen) {
+    wrap.classList.add('open');
+    // Scroll card into view smoothly
+    setTimeout(function(){
+      wrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }, 50);
+  }
+}
+</script>
+</body>
+</html>
